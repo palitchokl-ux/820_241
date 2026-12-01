@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conference Registration</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f7;font:16px/1.5 system-ui,sans-serif;color:#1f2937}
+form{max-width:720px;margin:auto;background:#fff;padding:32px}
+h1{margin:0 0 4px}
+.r{display:grid;grid-template-columns:200px 1fr;gap:8px 20px;margin:18px 0}
+.r>b{padding-top:9px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input[type=text],input[type=email],input[type=tel],input[type=number]{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:6px;font:inherit}
+small{color:#6b7280;display:block}
+.note{background:#f3f4f6;padding:12px;border-radius:6px;text-align:center;color:#6b7280}
+button{display:block;margin:24px auto 0;background:#16a34a;color:#fff;border:0;border-radius:4px;padding:14px 56px;font:inherit;font-weight:600;cursor:pointer}
+@media(max-width:600px){.r{grid-template-columns:1fr}.r>b{padding:0}}
+</style>
+</head>
+<body>
+<form id="f">
+  <h1>Conference Registration</h1>
+  <p>Please book your conference by filling out the form below. Tell us how many people will be attending.</p>
+
+  <div class="r"><b>Full name *</b>
+    <div class="g">
+      <label><input type="text" name="first" autocomplete="given-name" required><small>First name</small></label>
+      <label><input type="text" name="last" autocomplete="family-name" required><small>Last name</small></label>
+    </div></div>
+
+  <div class="r"><b>Email *</b>
+    <input type="email" name="email" placeholder="myname@example.com" autocomplete="email" required></div>
+
+  <div class="r"><b>Phone number</b>
+    <input type="tel" name="phone" placeholder="(000) 000-0000" pattern="[0-9()+\-\s]{7,}" autocomplete="tel"></div>
+
+  <div class="r"><b>People attending *</b>
+    <input type="number" id="qty" name="qty" value="1" min="1" max="99" required style="width:100px"></div>
+
+  <div class="r"><b>Address</b>
+    <div style="display:grid;gap:12px">
+      <label><input type="text" name="street" autocomplete="address-line1"><small>Street address</small></label>
+      <label><input type="text" name="street2" autocomplete="address-line2"><small>Street address line 2</small></label>
+      <div class="g">
+        <label><input type="text" name="city" autocomplete="address-level2"><small>City</small></label>
+        <label><input type="text" name="state" autocomplete="address-level1"><small>State / Province</small></label>
+        <label><input type="text" name="zip" autocomplete="postal-code"><small>Postal / Zip code</small></label>
+      </div>
+    </div></div>
+
+  <p class="note">Payments are processed through PayPal. You may pay with an existing PayPal account or any major credit or debit card.</p>
+
+  <button>Submit</button>
+  <p id="msg" role="status" style="text-align:center"></p>
+</form>
+
+<script>
+// วาง URL ของ Formspree ตรงนี้ (ดูวิธีรับ URL ในคำตอบแชท)
+const ENDPOINT='https://formspree.io/f/YOUR_FORM_ID';
+
+const f=document.getElementById('f'),msg=document.getElementById('msg'),btn=f.querySelector('button');
+f.onsubmit=async e=>{
+  e.preventDefault();
+  btn.disabled=true;btn.textContent='Sending...';msg.textContent='';
+  try{
+    const r=await fetch(ENDPOINT,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}});
+    if(!r.ok)throw 0;
+    f.reset();msg.style.color='#16a34a';
+    msg.textContent='Thanks! Your registration has been received.';
+  }catch{
+    msg.style.color='#dc2626';
+    msg.textContent='Something went wrong. Please try again.';
+  }
+  btn.disabled=false;btn.textContent='Submit';
+};
+</script>
+</body>
+</html>
